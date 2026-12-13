@@ -1,23 +1,42 @@
 # skills
 
-> 个人技能库。**每个目录是一个独立 skill**，不是一个项目里塞一堆碎片。
+> 个人技能库。**每个目录是一个独立 skill，复制走就能用**——不依赖仓库里别处的文件。
 
-## 结构约定
+## 怎么用
+
+把想要的 skill 目录整个复制到你的技能目录：
+
+```bash
+# 复制单个 skill（目录里自包含所有依赖）
+cp -r write-design-doc ~/.claude/skills/
+
+# 或整仓挂成 submodule
+git submodule add https://github.com/GOODDAYDAY/skills .claude/skills
+```
+
+**目录自包含**是硬约定：`write-design-doc/` 里的 `PRINCIPLES.md`、`references/`、`sections/` 全都在目录内部，复制出去照样能跑。仓库根目录只有 README 和 git 配置，不放大任何 skill 需要的东西。
+
+## 结构
 
 ```text
 skills/
-├── CLAUDE.md              # 工程基础要求（硬复制自 my-harness-desktop 的 goody-hao 插件）
-├── write-design-doc/      # skill 一
-│   ├── SKILL.md           # 入口：编排器
-│   ├── sections/          # 章节，可无限增补
-│   └── validators/        # 校验清单
-└── <下一个-skill>/        # skill 二，同样是目录
-    ├── SKILL.md
-    ├── sections/
-    └── validators/
+└── write-design-doc/           ← 一个 skill = 一个目录，自包含
+    ├── SKILL.md                # 入口：编排器，单机/集群双模式
+    ├── PRINCIPLES.md           # 工程基础要求（关注点分离/洋葱架构/架构自检）
+    ├── sections/               # 01–07，每个大标题一个文件，可无限增补
+    │   ├── 01-核心立场.md
+    │   ├── 02-对齐问题.md
+    │   ├── 03-一次性成文.md
+    │   ├── 04-盲测.md
+    │   ├── 05-全生命周期图.md
+    │   ├── 06-QA章节.md
+    │   └── 07-反模式.md
+    ├── validators/
+    │   └── checks.md           # 校验清单 + subagent 回报格式
+    └── references/             # 外部资料引用
+        ├── 反AI味词表.md        # 词/句式黑名单 + 结构性套路
+        └── 反AI味写法.md        # 怎么写出人味的写法指南
 ```
-
-新增一个 skill = 新建一个目录 + 一个 `SKILL.md`。不要往别人的 skill 目录里塞东西。
 
 ## 当前 skills
 
@@ -29,7 +48,7 @@ skills/
 
 ### 一个 skill，两种模式
 
-`write-design-doc` 没有拆成"单机版"和"集群版"两个 skill。拆了就要维护两份，改一处忘一处。
+`write-design-doc` 没有拆成"单机版"和"集群版"。拆了就要维护两份，改一处忘一处。
 
 现在是一个 `SKILL.md` 当编排器，判断走单机还是集群，两种模式**读同一批 `sections/`、过同一套校验**。模式只改变**谁来执行**，不改变**做什么、按什么标准**。
 
@@ -39,27 +58,23 @@ skills/
 
 ### 校验与执行分离
 
-`validators/checks.md` 是独立文件，不是散落在正文里的 checkbox。每个 subagent 处理完自己的章节，回来过这套清单并交固定格式的回报（`status` / `gates` / `issues` / `artifact`）。
+`write-design-doc/validators/checks.md` 是独立文件，不是散落在正文里的 checkbox。每个 subagent 处理完自己的章节，回来过这套清单并交固定格式的回报（`status` / `gates` / `issues` / `artifact`）。
 
-动态并行，但收口标准统一——这是"动态也要遵循规律"的落点。
+动态并行，但收口标准统一。
 
-## 怎么用
+### 基础要求随 skill 走
 
-把本仓库放到技能发现目录，或直接用 submodule 挂进项目：
+`write-design-doc/PRINCIPLES.md` 是工程原则（关注点分离、洋葱架构、Worktree 禁令、八荣八耻、实现类回复的架构自检与文件清单格式）。
 
-```bash
-git submodule add <this-repo> .claude/skills
-```
+它**在 skill 目录内部**，不在仓库根部——这样你只复制 `write-design-doc/` 一个目录，基础要求就跟着走了。
 
-调用：
+## 引用来源
 
-```text
-/write-design-doc "给 XX 模块写个设计文档"
-/write-design-doc "给 XX 模块写个设计文档" --cluster
-```
+`references/` 下的资料整理自这些公开项目：
 
-## 基础要求
+- [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) — 14k stars，编辑草稿去除 AI 味
+- [jalaalrd/anti-ai-slop-writing](https://github.com/jalaalrd/anti-ai-slop-writing) — 禁用词表 + 结构规则
+- [realrossmanngroup/no_ai_slop_writing_rules](https://github.com/realrossmanngroup/no_ai_slop_writing_rules) — AI 写作特征检测
+- Wikipedia AI content detection 项目、Carnegie Mellon 2025 语料研究
 
-[`CLAUDE.md`](./CLAUDE.md) 是硬复制过来的工程原则：关注点分离、洋葱架构、Worktree 禁令、八荣八耻、实现类回复的架构自检与文件清单格式。
-
-它是**源**，不在别处另存副本。`write-design-doc` 的 1.13 讲的是同一套东西在设计文档语境下的具体判据，不是第二份定义。
+这些是**引用**，不是复制。原项目各自有许可证，这里是按设计文档场景重新组织的摘要与判据。
