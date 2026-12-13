@@ -1,0 +1,5 @@
+# 统一 LF，避免 Windows 下 CRLF 污染
+* text=auto eol=lf
+
+# Markdown 一律 LF
+*.md text eol=lf
