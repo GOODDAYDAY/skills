@@ -21,7 +21,7 @@
 | 标题 / 一级标题 | "XX（非 YY 方案）"、副标题里的否定说明 |
 | 文件名 / 目录名 | `xxx-no-legacy.ts`、`migrated-from-v1/` |
 | 代码注释 | "此处不用 XX，因为被否了" |
-| 元数据 / frontmatter | description 里写"不含 XX" |
+| 元数据 / frontmatter | description 里写"不含 XX"。注意 `SKILL.md` 1.1 对**设计文档正文**是全禁元数据区；这里的 frontmatter 指的是 skill、配置这类确实需要元数据的文件 |
 | commit subject | "改为 XX（不再使用 YY）" |
 | commit body | 长篇叙述"为什么放弃 YY" |
 | PR 标题与正文 | 同上 |
